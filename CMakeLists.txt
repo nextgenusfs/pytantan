@@ -21,9 +21,19 @@ endif()
 
 # --- Detect SIMD --------------------------------------------------------------
 
-include("src/scripts/cmake/FindNEON.cmake")
-include("src/scripts/cmake/FindSSE4.cmake")
-include("src/scripts/cmake/FindAVX2.cmake")
+option(PYTANTAN_DISABLE_SIMD "Disable SIMD-accelerated extensions (build only generic)" OFF)
+
+if(PYTANTAN_DISABLE_SIMD)
+    message(STATUS "PYTANTAN_DISABLE_SIMD=ON: skipping SIMD detection, only the generic backend will be built")
+    set(HAVE_SSE2 OFF CACHE INTERNAL "" FORCE)
+    set(HAVE_SSE4 OFF CACHE INTERNAL "" FORCE)
+    set(HAVE_AVX2 OFF CACHE INTERNAL "" FORCE)
+    set(HAVE_NEON OFF CACHE INTERNAL "" FORCE)
+else()
+    include("src/scripts/cmake/FindNEON.cmake")
+    include("src/scripts/cmake/FindSSE4.cmake")
+    include("src/scripts/cmake/FindAVX2.cmake")
+endif()
 include("src/scripts/cmake/CythonExtension.cmake")
 
 if(HAVE_SSE4)

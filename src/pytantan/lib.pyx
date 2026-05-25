@@ -42,6 +42,7 @@ __version__ = PROJECT_VERSION
 
 import array
 import itertools
+import os
 
 # --- Runtime CPU detection ----------------------------------------------------
 
@@ -71,6 +72,40 @@ if TARGET_CPU == "aarch64":
 #                  that the extension was built with SSE2 support.
 if TARGET_CPU == "x86_64":
     _SSE2_RUNTIME_SUPPORT = SSE2_BUILD_SUPPORT
+
+# Allow forcing a specific backend via the PYTANTAN_SIMD environment variable.
+# Useful when running under emulation layers (e.g. Rosetta 2) that report SIMD
+# support but cannot execute every instruction in the corresponding ISA.
+_SIMD_OVERRIDE = os.environ.get("PYTANTAN_SIMD", "").strip().lower()
+if _SIMD_OVERRIDE in ("generic", "none", "off", "0"):
+    _SSE2_RUNTIME_SUPPORT = False
+    _SSE4_RUNTIME_SUPPORT = False
+    _AVX2_RUNTIME_SUPPORT = False
+    _NEON_RUNTIME_SUPPORT = False
+elif _SIMD_OVERRIDE == "sse2":
+    _SSE4_RUNTIME_SUPPORT = False
+    _AVX2_RUNTIME_SUPPORT = False
+    _NEON_RUNTIME_SUPPORT = False
+elif _SIMD_OVERRIDE == "sse4":
+    _SSE4_RUNTIME_SUPPORT = SSE4_BUILD_SUPPORT
+    _AVX2_RUNTIME_SUPPORT = False
+    _NEON_RUNTIME_SUPPORT = False
+elif _SIMD_OVERRIDE == "avx2":
+    _SSE4_RUNTIME_SUPPORT = SSE4_BUILD_SUPPORT
+    _AVX2_RUNTIME_SUPPORT = AVX2_BUILD_SUPPORT
+    _NEON_RUNTIME_SUPPORT = False
+elif _SIMD_OVERRIDE == "neon":
+    _SSE2_RUNTIME_SUPPORT = False
+    _SSE4_RUNTIME_SUPPORT = False
+    _AVX2_RUNTIME_SUPPORT = False
+    _NEON_RUNTIME_SUPPORT = NEON_BUILD_SUPPORT
+elif _SIMD_OVERRIDE:
+    import warnings
+    warnings.warn(
+        "Unknown PYTANTAN_SIMD value {!r}, ignoring (expected one of: "
+        "generic, sse2, sse4, avx2, neon)".format(_SIMD_OVERRIDE),
+        RuntimeWarning,
+    )
 
 
 from .platform import generic as _generic

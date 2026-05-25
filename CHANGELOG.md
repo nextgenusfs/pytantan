@@ -8,6 +8,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 [Unreleased]: https://github.com/althonos/pytantan/compare/v0.1.4...HEAD
 
+### Added
+- `PYTANTAN_DISABLE_SIMD` CMake option (default `OFF`) that skips SIMD
+  detection and only builds the generic backend. Useful for cross-compiled or
+  emulated environments (e.g. Rosetta 2) where the reported CPU features do
+  not match the set of instructions that can actually be executed.
+- `PYTANTAN_SIMD` environment variable that overrides runtime SIMD dispatch.
+  Accepted values: `generic` (or `none`/`off`/`0`), `sse2`, `sse4`, `avx2`,
+  `neon`. Allows forcing the generic backend without rebuilding.
+
 ## [v0.1.4] - 2026-04-20
 [v0.1.4]: https://github.com/althonos/pytantan/compare/v0.1.3...v0.1.4
 
